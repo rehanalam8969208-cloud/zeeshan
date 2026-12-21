@@ -362,4 +362,203 @@ def main_ui(stdscr):
         per_page = max(3, (h - 13) // 2)
 
         if tab == "countries":
-            total
+            total_pages = max(1, (len(COUNTRIES) + per_page - 1) // per_page)
+            page = max(0, min(page, total_pages - 1))
+            start_i = page * per_page
+            end_i = min(len(COUNTRIES), start_i + per_page)
+
+            safe_addstr(
+                stdscr, 7, 2,
+                f"Total Countries: {len(COUNTRIES)} (Page {page + 1}/{total_pages}) - Tap to Connect",
+                curses.color_pair(3),
+            )
+            y = 9
+            for idx in range(start_i, end_i):
+                code, cname, region = COUNTRIES[idx]
+                is_cur = running_pid and state.get("code") == code
+                tag = "[CONNECTED]" if is_cur else "[ TAP ]"
+                line = f" {tag}  {cname} ({code.upper()}) - {region}"
+                attr = curses.color_pair(7) | curses.A_BOLD if is_cur else curses.color_pair(4) | curses.A_BOLD
+                safe_addstr(stdscr, y, 1, line, attr)
+                hitboxes.append((y, y, 0, w - 1, ("connect", idx)))
+                y += 2
+
+        elif tab == "live":
+            if not live_loaded:
+                safe_addstr(stdscr, 8, 2, "Live OpenVPN servers (VPNGate) load karne ke liye", curses.color_pair(4))
+                safe_addstr(stdscr, 9, 2, "niche button par TAP karein:", curses.color_pair(4))
+                btn = " [ TAP TO FETCH LIVE SERVERS ] "
+                safe_addstr(stdscr, 11, 2, btn, curses.color_pair(6) | curses.A_BOLD)
+                hitboxes.append((11, 11, 2, 2 + len(btn), ("fetch_live", None)))
+            else:
+                total_pages = max(1, (len(live_servers) + per_page - 1) // per_page)
+                page = max(0, min(page, total_pages - 1))
+                start_i = page * per_page
+                end_i = min(len(live_servers), start_i + per_page)
+
+                safe_addstr(
+                    stdscr, 7, 2,
+                    f"Live VPNGate Servers: {len(live_servers)} (Page {page + 1}/{total_pages}) - Tap to Save .ovpn",
+                    curses.color_pair(2) | curses.A_BOLD,
+                )
+                y = 9
+                for idx in range(start_i, end_i):
+                    s = live_servers[idx]
+                    line = f" [SAVE] {s['country'][:14]} ({s['code']}) | {s['ping']}ms | {s['speed']}Mbps"
+                    safe_addstr(stdscr, y, 1, line, curses.color_pair(4))
+                    hitboxes.append((y, y, 0, w - 1, ("save_ovpn", idx)))
+                    y += 2
+
+        elif tab == "ip":
+            safe_addstr(stdscr, 7, 2, "LIVE IP & LOCATION CHECK", curses.color_pair(3) | curses.A_BOLD)
+            if ip_info:
+                safe_addstr(stdscr, 9, 2, f"IP Address : {ip_info['ip']}", curses.color_pair(2) | curses.A_BOLD)
+                safe_addstr(stdscr, 10, 2, f"Country    : {ip_info['country']}", curses.color_pair(1) | curses.A_BOLD)
+                safe_addstr(stdscr, 11, 2, f"City       : {ip_info['city']}", curses.color_pair(4))
+                safe_addstr(stdscr, 12, 2, f"ISP / Org  : {ip_info['org']}", curses.color_pair(4))
+            else:
+                safe_addstr(stdscr, 9, 2, "Niche button par tap karke apna live IP check karein.", curses.color_pair(4))
+
+            btn = " [ TAP TO CHECK MY IP NOW ] "
+            safe_addstr(stdscr, 14, 2, btn, curses.color_pair(6) | curses.A_BOLD)
+            hitboxes.append((14, 14, 2, 2 + len(btn), ("check_ip", None)))
+
+        elif tab == "guide":
+            lines = [
+                "REHAN VPN - FULL GUIDE",
+                "",
+                "1. DIRECT TERMUX TUNNEL (Countries Tab):",
+                "   - Kisi bhi desh (US, UK, JP...) par TAP karein.",
+                "   - 10-20 sec mein tunnel connect ho jayega.",
+                f"   - HTTP Proxy  : 127.0.0.1:{HTTP_PORT}",
+                f"   - SOCKS5 Proxy: 127.0.0.1:{SOCKS_PORT}",
+                "",
+                "2. TERMUX COMMANDS MEIN USE KAREIN:",
+                f"   export http_proxy=http://127.0.0.1:{HTTP_PORT}",
+                f"   export https_proxy=http://127.0.0.1:{HTTP_PORT}",
+                "",
+                "3. PURE PHONE BROWSER / WI-FI MEIN:",
+                "   Wi-Fi settings > Proxy > Manual:",
+                f"   Host: 127.0.0.1  |  Port: {HTTP_PORT}",
+                "",
+                "4. FULL PHONE VPN (Live OVPN Tab):",
+                "   - Live server tap karke .ovpn file save karein.",
+                "   - OpenVPN Connect app mein import karke ON karein.",
+            ]
+            y = 7
+            for ln in lines:
+                if y >= h - 5:
+                    break
+                c = curses.color_pair(3) | curses.A_BOLD if ln.startswith(("1.", "2.", "3.", "4.", "REHAN")) else curses.color_pair(4)
+                safe_addstr(stdscr, y, 2, ln, c)
+                y += 1
+
+        # Bottom Action Controls (Touch Friendly)
+        bar_y = h - 4
+        safe_addstr(stdscr, bar_y - 1, 0, "-" * max(1, w - 1), curses.color_pair(1))
+
+        bx = 1
+        if tab in ("countries", "live"):
+            b_prev = " < PREV "
+            b_next = " NEXT > "
+            safe_addstr(stdscr, bar_y, bx, b_prev, curses.color_pair(1) | curses.A_BOLD)
+            hitboxes.append((bar_y, bar_y, bx, bx + len(b_prev) - 1, ("prev", None)))
+            bx += len(b_prev) + 1
+
+            safe_addstr(stdscr, bar_y, bx, b_next, curses.color_pair(1) | curses.A_BOLD)
+            hitboxes.append((bar_y, bar_y, bx, bx + len(b_next) - 1, ("next", None)))
+            bx += len(b_next) + 2
+
+        if running_pid:
+            b_off = " DISCONNECT "
+            safe_addstr(stdscr, bar_y, bx, b_off, curses.color_pair(5) | curses.A_BOLD)
+            hitboxes.append((bar_y, bar_y, bx, bx + len(b_off) - 1, ("disconnect", None)))
+            bx += len(b_off) + 2
+
+        b_exit = " EXIT "
+        safe_addstr(stdscr, bar_y, bx, b_exit, curses.color_pair(3) | curses.A_BOLD)
+        hitboxes.append((bar_y, bar_y, bx, bx + len(b_exit) - 1, ("exit", None)))
+
+        # Status / Toast line at bottom
+        safe_addstr(stdscr, h - 2, 2, f"> {toast}", curses.color_pair(2))
+        stdscr.refresh()
+
+        ch = stdscr.getch()
+        action = None
+
+        if ch == curses.KEY_MOUSE:
+            try:
+                _, mx, my, _, _ = curses.getmouse()
+                for y1, y2, x1, x2, act in hitboxes:
+                    if y1 <= my <= y2 and x1 <= mx <= x2:
+                        action = act
+                        break
+            except Exception:
+                pass
+        elif ch in (ord("q"), ord("Q")):
+            action = ("exit", None)
+        elif ch == ord("1"):
+            action = ("tab", "countries")
+        elif ch == ord("2"):
+            action = ("tab", "live")
+        elif ch == ord("3"):
+            action = ("tab", "ip")
+        elif ch == ord("4"):
+            action = ("tab", "guide")
+        elif ch == curses.KEY_RIGHT:
+            action = ("next", None)
+        elif ch == curses.KEY_LEFT:
+            action = ("prev", None)
+
+        if not action:
+            continue
+
+        kind, val = action
+        if kind == "exit":
+            break
+        elif kind == "tab":
+            tab = val
+            page = 0
+        elif kind == "prev":
+            page = max(0, page - 1)
+        elif kind == "next":
+            page += 1
+        elif kind == "disconnect":
+            stop_vpn()
+            ip_info = None
+            toast = "VPN Disconnected."
+        elif kind == "connect":
+            code, cname, _ = COUNTRIES[val]
+            ok, msg = start_vpn(code, cname, stdscr)
+            toast = msg
+            if ok:
+                ip_info = None
+        elif kind == "fetch_live":
+            safe_addstr(stdscr, h - 2, 2, "> Fetching live servers from VPNGate...          ", curses.color_pair(3))
+            stdscr.refresh()
+            try:
+                live_servers = fetch_vpngate_servers()
+                live_loaded = True
+                page = 0
+                toast = f"Loaded {len(live_servers)} live servers! Tap any to save .ovpn"
+            except Exception as e:
+                toast = f"Fetch error: {str(e)[:40]}"
+        elif kind == "save_ovpn":
+            try:
+                toast = save_ovpn_server(live_servers[val])
+            except Exception as e:
+                toast = f"Save error: {str(e)[:40]}"
+        elif kind == "check_ip":
+            safe_addstr(stdscr, h - 2, 2, "> Checking live IP...                            ", curses.color_pair(3))
+            stdscr.refresh()
+            res = check_ip_info(bool(is_tor_running()))
+            if res:
+                ip_info = res
+                toast = f"Live IP: {res['ip']} ({res['country']})"
+            else:
+                toast = "IP check failed. Internet ya VPN connection check karein."
+
+
+if __name__ == "__main__":
+    ensure_dirs()
+    curses.wrapper(main_ui)
