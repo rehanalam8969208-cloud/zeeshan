@@ -5,13 +5,28 @@
     "category": "MEDIA",
     "desc": "YouTube aur Instagram ke videos ya MP3 direct download karein.",
     "pro": false,
-    "short_cmd": "yt",
-    "install_cmd": "pkg install -y python ffmpeg && pip install yt-dlp",
+    "check_path": "$PREFIX/bin/yt-dlp",
+    "install_cmd": "pkg install -y python-yt-dlp ffmpeg && ln -sf $PREFIX/bin/yt-dlp $PREFIX/bin/yt",
     "run_cmd": "yt-dlp --version && echo 'Use: yt <video_link>'",
     "guide": "1. Pehle Install par click karein.\n2. Video download karne ke liye terminal mein 'yt' ke baad link paste karein.\n3. Sirf MP3 ke liye -x --audio-format mp3 lagayein.",
     "commands": [
       "yt https://youtube.com/watch?v=VIDEO_ID",
       "yt -x --audio-format mp3 VIDEO_LINK"
+    ]
+  },
+  {
+    "id": "ikram_tool",
+    "name": "IkramTool v116",
+    "category": "PAK / LUA",
+    "desc": "PAK unpack, inject, repack, custom-pak aur Lua compile/decompile tool.",
+    "pro": false,
+    "check_path": "$PREFIX/bin/ikram",
+    "install_cmd": "curl -fL https://raw.githubusercontent.com/ikram571/ikram-tool/main/install.sh | bash",
+    "run_cmd": "ikram",
+    "guide": "Key: FREETOOL\n\n1. Install dabane par Python, Lua, Java aur 'ikram' command apne aap setup ho jayega.\n2. Agar storage permission maange to 'termux-setup-storage' chalayein.\n3. Files in lowercase folders mein daalein:\n   - DROP/pak : .pak files\n   - DROP/lua : .lua / .luac files\n   - DROP/inject : inject karne wali files\n4. Output hamesha RESULT folder mein milega:\n   - RESULT/extracted/ (Unpack)\n   - RESULT/injected/ (Inject)\n   - RESULT/Repacked/ (Repack)\n   - RESULT/CostomPak/ (Custom Pak)\n   - RESULT/lua/ (Compile / Decompile)\n5. Run Tool dabakar ya terminal mein sirf 'ikram' likhkar tool chalayein.",
+    "commands": [
+      "ikram",
+      "termux-setup-storage"
     ]
   }
 ]
