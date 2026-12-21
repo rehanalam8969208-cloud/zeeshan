@@ -1,0 +1,15 @@
+[]{
+  "id": "yt_dlp",
+  "name": "YT-DLP Downloader",
+  "category": "MEDIA",
+  "desc": "YouTube aur Instagram ke videos ya MP3 direct download karein.",
+  "pro": false,
+  "check_path": "$PREFIX/bin/yt-dlp",
+  "install_cmd": "pkg install -y python-yt-dlp ffmpeg && ln -sf $PREFIX/bin/yt-dlp $PREFIX/bin/yt",
+  "run_cmd": "yt-dlp --version && echo 'Use: yt <video_link>'",
+  "guide": "1. Pehle Install par click karein.\n2. Video download karne ke liye terminal mein 'yt' ke baad link paste karein.\n3. Sirf MP3 ke liye -x --audio-format mp3 lagayein.",
+  "commands": [
+    "yt https://youtube.com/watch?v=VIDEO_ID",
+    "yt -x --audio-format mp3 VIDEO_LINK"
+  ]
+}
