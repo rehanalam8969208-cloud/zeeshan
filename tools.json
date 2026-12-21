@@ -1,0 +1,47 @@
+[
+  {
+    "id": "yt_dlp",
+    "name": "YT-DLP Downloader",
+    "category": "MEDIA",
+    "desc": "YouTube aur Instagram ke videos ya MP3 direct download karein.",
+    "pro": false,
+    "check_path": "$PREFIX/bin/yt-dlp",
+    "install_cmd": "pkg install -y python-yt-dlp ffmpeg && ln -sf $PREFIX/bin/yt-dlp $PREFIX/bin/yt",
+    "run_cmd": "yt-dlp --version && echo 'Use: yt <video_link>'",
+    "guide": "1. Pehle Install par click karein.\n2. Video download karne ke liye terminal mein 'yt' ke baad link paste karein.\n3. Sirf MP3 ke liye -x --audio-format mp3 lagayein.",
+    "commands": [
+      "yt https://youtube.com/watch?v=VIDEO_ID",
+      "yt -x --audio-format mp3 VIDEO_LINK"
+    ]
+  },
+  {
+    "id": "ikram_tool",
+    "name": "IkramTool v116",
+    "category": "PAK / LUA",
+    "desc": "PAK unpack, inject, repack, custom-pak aur Lua compile/decompile tool.",
+    "pro": false,
+    "check_path": "$PREFIX/bin/ikram",
+    "install_cmd": "curl -fL https://raw.githubusercontent.com/ikram571/ikram-tool/main/install.sh | bash",
+    "run_cmd": "ikram",
+    "guide": "Key: FREETOOL\n\n1. Install dabane par Python, Lua, Java aur 'ikram' command apne aap setup ho jayega.\n2. Storage permission ke liye 'termux-setup-storage' chalayein.\n3. Files lowercase folders (DROP/pak, DROP/lua, DROP/inject) mein daalein.\n4. Output hamesha RESULT folder mein milega.",
+    "commands": [
+      "ikram",
+      "termux-setup-storage"
+    ]
+  },
+  {
+    "id": "rehan_vpn",
+    "name": "Rehan VPN (Touch)",
+    "category": "NETWORK / VPN",
+    "desc": "Touch-based Termux VPN: 12 Countries Tunnel + Live VPNGate Server Picker + Live IP Checker.",
+    "pro": false,
+    "check_path": "$PREFIX/bin/rvpn",
+    "install_cmd": "pkg install -y python tor curl && mkdir -p $HOME/tools/rehan_vpn && curl -fL https://raw.githubusercontent.com/rehanalam8969208-cloud/zeeshan/main/scripts/rehan_vpn.py -o $HOME/tools/rehan_vpn/rehan_vpn.py && printf '#!%s/bin/sh\\nexec python3 \"$HOME/tools/rehan_vpn/rehan_vpn.py\" \"$@\"\\n' \"$PREFIX\" > \"$PREFIX/bin/rvpn\" && chmod +x \"$PREFIX/bin/rvpn\" && echo '=== REHAN VPN INSTALLED ==='",
+    "run_cmd": "rvpn",
+    "guide": "1. Pehle Install dabakar Python, Tor aur 'rvpn' command setup karein.\n2. Run Tool dabate hi Touch-based VPN screen khulegi.\n3. '1.COUNTRIES' tab mein US, UK, Germany, Singapore, Japan jaise 12 deshon par seedha ungli se TAP karke connect karein.\n4. Connect hone ke baad Proxy ready ho jayega: HTTP 127.0.0.1:8080 | SOCKS5 127.0.0.1:9050.\n5. '2.LIVE OVPN' tab se live VPNGate servers ki ginti dekhein aur kisi bhi server par TAP karke .ovpn file save karein.\n6. '3.IP' tab par tap karke apna badla hua live IP aur country verify karein.",
+    "commands": [
+      "rvpn",
+      "curl --socks5-hostname 127.0.0.1:9050 https://ipinfo.io/json"
+    ]
+  }
+]
