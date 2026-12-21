@@ -85,7 +85,7 @@ def stop_vpn():
             pass
 
 
-def start_vpn(country_code, country_name, stdscr):
+def _run_tor_attempt(country_code, country_name, strict_mode, timeout_sec, stdscr):
     stop_vpn()
     ensure_dirs()
     try:
@@ -94,16 +94,17 @@ def start_vpn(country_code, country_name, stdscr):
     except Exception:
         pass
 
-    torrc_content = (
-        f"SocksPort 127.0.0.1:{SOCKS_PORT}\n"
-        f"HTTPTunnelPort 127.0.0.1:{HTTP_PORT}\n"
-        f"DataDirectory {DATA_DIR}\n"
-        f"ExitNodes {{{country_code}}}\n"
-        f"StrictNodes 1\n"
-        f"Log notice file {LOG_PATH}\n"
-    )
+    lines = [
+        f"SocksPort 127.0.0.1:{SOCKS_PORT}",
+        f"HTTPTunnelPort 127.0.0.1:{HTTP_PORT}",
+        f"DataDirectory {DATA_DIR}",
+        f"ExitNodes {{{country_code}}}",
+        f"StrictNodes {1 if strict_mode else 0}",
+        "FascistFirewall 1",
+        f"Log notice file {LOG_PATH}",
+    ]
     with open(TORRC_PATH, "w", encoding="utf-8") as f:
-        f.write(torrc_content)
+        f.write("\n".join(lines) + "\n")
 
     try:
         proc = subprocess.Popen(
@@ -113,9 +114,9 @@ def start_vpn(country_code, country_name, stdscr):
             start_new_session=True,
         )
     except FileNotFoundError:
-        return False, "Tor installed nahi hai. 'pkg install -y tor' chalayein."
+        return "NO_TOR", "Tor installed nahi hai. 'pkg install -y tor' chalayein."
     except Exception as e:
-        return False, f"Start error: {e}"
+        return "ERR", f"Start error: {e}"
 
     with open(PID_PATH, "w", encoding="utf-8") as f:
         f.write(str(proc.pid))
@@ -126,7 +127,9 @@ def start_vpn(country_code, country_name, stdscr):
     connected = False
     cancelled = False
 
-    while time.time() - start_ts < 45:
+    mode_label = "STRICT" if strict_mode else "AUTO-FALLBACK"
+
+    while time.time() - start_ts < timeout_sec:
         if proc.poll() is not None:
             break
 
@@ -147,10 +150,10 @@ def start_vpn(country_code, country_name, stdscr):
 
         h, w = stdscr.getmaxyx()
         stdscr.erase()
-        draw_box_header(stdscr, w, "CONNECTING TUNNEL")
+        draw_box_header(stdscr, w, f"CONNECTING ({mode_label})")
         safe_addstr(stdscr, 4, 2, f"Server  : {country_name} ({country_code.upper()})", curses.color_pair(2) | curses.A_BOLD)
         safe_addstr(stdscr, 6, 2, f"Status  : Connecting... {progress}", curses.color_pair(3) | curses.A_BOLD)
-        safe_addstr(stdscr, 8, 2, "Please wait 10-25 seconds...", curses.color_pair(4))
+        safe_addstr(stdscr, 8, 2, "0%/50% par atakne par auto fallback try hoga...", curses.color_pair(4))
         safe_addstr(stdscr, 11, 2, "[ TAP HERE OR PRESS Q TO CANCEL ]", curses.color_pair(5) | curses.A_BOLD)
         stdscr.refresh()
 
@@ -172,18 +175,32 @@ def start_vpn(country_code, country_name, stdscr):
 
     if cancelled:
         stop_vpn()
-        return False, "Connection cancelled."
+        return "CANCEL", "Connection cancelled."
 
     if connected:
         write_state({
             "code": country_code,
             "name": country_name,
+            "mode": mode_label,
             "connected_at": int(time.time()),
         })
-        return True, f"Connected to {country_name}! Proxy: 127.0.0.1:{HTTP_PORT}"
+        return "OK", f"Connected ({mode_label})! Proxy: 127.0.0.1:{HTTP_PORT}"
 
     stop_vpn()
-    return False, "Timeout! Internet check karein ya dusra country tap karein."
+    return "TIMEOUT", f"{mode_label} timeout"
+
+
+def start_vpn(country_code, country_name, stdscr):
+    status, msg = _run_tor_attempt(country_code, country_name, True, 20, stdscr)
+    if status in ("OK", "CANCEL", "NO_TOR"):
+        return status == "OK", msg
+
+    status2, msg2 = _run_tor_attempt(country_code, country_name, False, 30, stdscr)
+    if status2 == "OK":
+        return True, msg2
+    if status2 == "CANCEL":
+        return False, msg2
+    return False, "Network par Tor block/slow hai. 2.LIVE OVPN se .ovpn try karein."
 
 
 def check_ip_info(use_tunnel):
@@ -316,7 +333,7 @@ def main_ui(stdscr):
     except Exception:
         pass
 
-    tab = "countries"  # countries | live | ip | guide
+    tab = "countries"
     page = 0
     live_servers = []
     live_loaded = False
@@ -340,7 +357,6 @@ def main_ui(stdscr):
         draw_box_header(stdscr, w, "TOUCH EDITION")
         safe_addstr(stdscr, 3, 2, status_line, status_color)
 
-        # Top Touch Navigation Tabs (Row 5)
         tabs = [
             ("countries", "1.COUNTRIES"),
             ("live", "2.LIVE OVPN"),
@@ -358,7 +374,6 @@ def main_ui(stdscr):
 
         safe_addstr(stdscr, 6, 0, "-" * max(1, w - 1), curses.color_pair(1))
 
-        # Content Area (Rows 7 to h-5)
         per_page = max(3, (h - 13) // 2)
 
         if tab == "countries":
@@ -429,7 +444,7 @@ def main_ui(stdscr):
                 "",
                 "1. DIRECT TERMUX TUNNEL (Countries Tab):",
                 "   - Kisi bhi desh (US, UK, JP...) par TAP karein.",
-                "   - 10-20 sec mein tunnel connect ho jayega.",
+                "   - Pehle STRICT, phir AUTO-FALLBACK try hoga.",
                 f"   - HTTP Proxy  : 127.0.0.1:{HTTP_PORT}",
                 f"   - SOCKS5 Proxy: 127.0.0.1:{SOCKS_PORT}",
                 "",
@@ -453,7 +468,6 @@ def main_ui(stdscr):
                 safe_addstr(stdscr, y, 2, ln, c)
                 y += 1
 
-        # Bottom Action Controls (Touch Friendly)
         bar_y = h - 4
         safe_addstr(stdscr, bar_y - 1, 0, "-" * max(1, w - 1), curses.color_pair(1))
 
@@ -479,7 +493,6 @@ def main_ui(stdscr):
         safe_addstr(stdscr, bar_y, bx, b_exit, curses.color_pair(3) | curses.A_BOLD)
         hitboxes.append((bar_y, bar_y, bx, bx + len(b_exit) - 1, ("exit", None)))
 
-        # Status / Toast line at bottom
         safe_addstr(stdscr, h - 2, 2, f"> {toast}", curses.color_pair(2))
         stdscr.refresh()
 
