@@ -1,0 +1,16 @@
+{
+  "id": "rehan_vpn",
+  "name": "Rehan VPN (Touch)",
+  "category": "NETWORK / VPN",
+  "desc": "Touch-based Termux VPN: 12 Countries Tunnel + Live VPNGate Server Picker + Live IP Checker.",
+  "pro": false,
+  "check_path": "$PREFIX/bin/rvpn",
+  "install_cmd": "pkg install -y python tor curl && mkdir -p $HOME/tools/rehan_vpn && curl -fL https://raw.githubusercontent.com/rehanalam8969208-cloud/zeeshan/main/scripts/rehan_vpn.py -o $HOME/tools/rehan_vpn/rehan_vpn.py && printf '#!%s/bin/sh\\nexec python3 \"$HOME/tools/rehan_vpn/rehan_vpn.py\" \"$@\"\\n' \"$PREFIX\" > \"$PREFIX/bin/rvpn\" && chmod +x \"$PREFIX/bin/rvpn\" && echo '=== REHAN VPN INSTALLED ==='",
+  "run_cmd": "rvpn",
+  "guide": "1. Pehle Install dabakar Python, Tor aur 'rvpn' command setup karein.\n2. Run Tool dabate hi Touch-based VPN screen khulegi.\n3. '1.COUNTRIES' tab mein US, UK, Germany, Singapore, Japan jaise 12 deshon par seedha ungli se TAP karke connect karein.\n4. Connect hone ke baad Proxy ready ho jayega: HTTP 127.0.0.1:8080 | SOCKS5 127.0.0.1:9050.\n5. '2.LIVE OVPN' tab se live VPNGate servers ki ginti dekhein aur kisi bhi server par TAP karke .ovpn file save karein (OpenVPN app mein full-phone VPN ke liye).\n6. '3.IP' tab par tap karke apna badla hua live IP aur country verify karein.",
+  "commands": [
+    "rvpn",
+    "curl --socks5-hostname 127.0.0.1:9050 https://ipinfo.io/json",
+    "export http_proxy=http://127.0.0.1:8080 https_proxy=http://127.0.0.1:8080"
+  ]
+}
