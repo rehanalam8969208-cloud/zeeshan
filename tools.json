@@ -1,31 +1,241 @@
 [
   {
-    "id": "rehan_media",
-    "name": "Rehan Media Studio",
-    "category": "PRO MEDIA",
-    "desc": "YouTube search/link aur Instagram link se MP3 aur MP4 direct download karein.",
-    "pro": true,
-    "check_path": "$PREFIX/bin/rmedia",
-    "install_cmd": "pkg install -y python-yt-dlp ffmpeg curl && mkdir -p $HOME/tools/rehan_media && curl -fL https://raw.githubusercontent.com/rehanalam8969208-cloud/zeeshan/main/scripts/rehan_media.py -o $HOME/tools/rehan_media/rehan_media.py && printf '#!%s/bin/sh\\nexec python3 \"$HOME/tools/rehan_media/rehan_media.py\" \"$@\"\\n' \"$PREFIX\" > \"$PREFIX/bin/rmedia\" && chmod +x \"$PREFIX/bin/rmedia\" && echo '=== REHAN MEDIA READY ==='",
-    "run_cmd": "rmedia",
-    "guide": "1. Pro activate karein (3-day trial ya Admin key).\n2. Install dabakar yt-dlp aur ffmpeg setup karein.\n3. Run Tool dabate hi YouTube / Instagram ka option aayega.\n4. Link ya song search daalein, phir MP3 ya MP4 chunein. Files ~/Workspace/media_downloads mein save hongi.",
+    "id": "storage_setup",
+    "name": "Storage Permission Setup",
+    "category": "FREE ESSENTIALS",
+    "desc": "Termux ko phone storage (/sdcard, Downloads) ka access dein.",
+    "pro": false,
+    "check_path": "~/storage/downloads",
+    "install_cmd": "termux-setup-storage && echo '=== STORAGE READY ==='",
+    "run_cmd": "ls -la ~/storage",
+    "guide": "1. Install dabane par Android permission popup aayega -> Allow karein.\n2. Run Tool se ~/storage shortcuts verify honge.\n3. Bina iske /sdcard ya Downloads mein files save/read nahi hongi.",
     "commands": [
-      "rmedia"
+      "termux-setup-storage",
+      "ls -la ~/storage/downloads"
+    ]
+  },
+  {
+    "id": "pkg_doctor",
+    "name": "Termux Pkg Doctor",
+    "category": "FREE ESSENTIALS",
+    "desc": "Packages update, broken dependencies fix aur cache clean karein.",
+    "pro": false,
+    "check_path": "$PREFIX/bin/apt",
+    "install_cmd": "pkg update -y && pkg upgrade -y && echo '=== PKG UPDATED ==='",
+    "run_cmd": "apt --fix-broken install -y && pkg autoclean && echo '=== CLEAN DONE ==='",
+    "guide": "1. Jab kisi tool ke install mein error aaye to pehle Install/Update chalayein.\n2. Run Tool se cache clean aur broken packages fix honge.",
+    "commands": [
+      "pkg update -y && pkg upgrade -y",
+      "pkg autoclean"
+    ]
+  },
+  {
+    "id": "git_setup",
+    "name": "Git & SSH Base",
+    "category": "FREE DEV",
+    "desc": "GitHub repos clone, pull aur push karne ke liye base setup.",
+    "pro": false,
+    "check_path": "$PREFIX/bin/git",
+    "install_cmd": "pkg install -y git openssh && git --version",
+    "run_cmd": "git --version && echo 'Usage: git clone <repo_url>'",
+    "guide": "1. Install se git aur openssh install honge.\n2. Apna name/email set karein aur kisi bhi repo ko clone karein.",
+    "commands": [
+      "git config --global user.name \"YourName\"",
+      "git clone https://github.com/user/repo.git"
+    ]
+  },
+  {
+    "id": "python_stack",
+    "name": "Python 3 + Pip Toolkit",
+    "category": "FREE DEV",
+    "desc": "Scripts, bots aur automation chalane ke liye Python environment.",
+    "pro": false,
+    "check_path": "$PREFIX/bin/python3",
+    "install_cmd": "pkg install -y python && python --version",
+    "run_cmd": "python --version && pip list | head -n 20",
+    "guide": "1. Install ke baad Run Tool se Python version aur installed packages dikhenge.\n2. Kisi script ko chalane ke liye 'python script.py' likhein.",
+    "commands": [
+      "python --version",
+      "pip install requests"
+    ]
+  },
+  {
+    "id": "curl_wget_pack",
+    "name": "Curl, Wget & JQ Pack",
+    "category": "FREE NETWORK",
+    "desc": "API test, files fetch aur JSON parse karne ke liye CLI pack.",
+    "pro": false,
+    "check_path": "$PREFIX/bin/jq",
+    "install_cmd": "pkg install -y curl wget jq && echo '=== READY ==='",
+    "run_cmd": "curl -I -s https://example.com | head -n 5",
+    "guide": "1. Install se curl, wget aur jq set honge.\n2. Run Tool se live HTTP header test hoga.\n3. JSON output ko clean dekhne ke liye '| jq .' lagayein.",
+    "commands": [
+      "curl -L -o file.zip <URL>",
+      "curl -s <API_URL> | jq ."
+    ]
+  },
+  {
+    "id": "archive_pack",
+    "name": "Zip / Unzip / Tar Suite",
+    "category": "FREE FILES",
+    "desc": "Archives extract aur compress karne ke liye utilities.",
+    "pro": false,
+    "check_path": "$PREFIX/bin/unzip",
+    "install_cmd": "pkg install -y zip unzip tar p7zip && echo '=== ARCHIVE READY ==='",
+    "run_cmd": "echo 'Use: unzip file.zip -d out_folder'",
+    "guide": "1. ZIP extract karne ke liye 'unzip file.zip'.\n2. Naya ZIP banane ke liye 'zip -r backup.zip folder/'.",
+    "commands": [
+      "unzip archive.zip -d extracted/",
+      "zip -r output.zip folder_name/"
+    ]
+  },
+  {
+    "id": "editors_pack",
+    "name": "Nano & Vim Editors",
+    "category": "FREE DEV",
+    "desc": "Terminal ke andar config, JSON aur scripts edit karein.",
+    "pro": false,
+    "check_path": "$PREFIX/bin/nano",
+    "install_cmd": "pkg install -y nano vim && echo '=== EDITORS READY ==='",
+    "run_cmd": "echo 'Use: nano filename.txt'",
+    "guide": "1. File kholne ke liye 'nano file.json'.\n2. Save ke liye Ctrl+O, exit ke liye Ctrl+X.",
+    "commands": [
+      "nano tools.json",
+      "vim script.py"
     ]
   },
   {
     "id": "ikram_tool",
     "name": "IkramTool v116",
-    "category": "PAK / LUA",
-    "desc": "PAK unpack, inject, repack, custom-pak aur Lua compile/decompile tool.",
+    "category": "FREE PAK / LUA",
+    "desc": "PAK unpack, inject, repack, custom-pak aur Lua compile/decompile.",
     "pro": false,
     "check_path": "$PREFIX/bin/ikram",
     "install_cmd": "curl -fL https://raw.githubusercontent.com/ikram571/ikram-tool/main/install.sh | bash",
     "run_cmd": "ikram",
-    "guide": "Key: FREETOOL\n\n1. Install dabane par Python, Lua, Java aur 'ikram' command apne aap setup ho jayega.\n2. Storage permission ke liye 'termux-setup-storage' chalayein.\n3. Files lowercase folders (DROP/pak, DROP/lua, DROP/inject) mein daalein.\n4. Output hamesha RESULT folder mein milega.",
+    "guide": "Key: FREETOOL\n\n1. Install se Python, Lua, Java aur 'ikram' setup honge.\n2. Lowercase folders DROP/pak, DROP/lua, DROP/inject mein files rakhein.\n3. Output RESULT folder mein milega.",
     "commands": [
       "ikram",
       "termux-setup-storage"
+    ]
+  },
+  {
+    "id": "rehan_media",
+    "name": "Rehan Media Studio",
+    "category": "PRO MEDIA",
+    "desc": "YouTube search/link aur Instagram link se MP3 aur MP4 download.",
+    "pro": true,
+    "check_path": "$PREFIX/bin/rmedia",
+    "install_cmd": "pkg install -y python-yt-dlp ffmpeg curl && mkdir -p $HOME/tools/rehan_media && curl -fL https://raw.githubusercontent.com/rehanalam8969208-cloud/zeeshan/main/scripts/rehan_media.py -o $HOME/tools/rehan_media/rehan_media.py && printf '#!%s/bin/sh\\nexec python3 \"$HOME/tools/rehan_media/rehan_media.py\" \"$@\"\\n' \"$PREFIX\" > \"$PREFIX/bin/rmedia\" && chmod +x \"$PREFIX/bin/rmedia\"",
+    "run_cmd": "rmedia",
+    "guide": "1. Pro activate karein (3-day trial ya key).\n2. Run Tool se YouTube ya Instagram chunein.\n3. Link/song daal kar MP3 ya MP4 download karein; files ~/Workspace/media_downloads mein aayengi.",
+    "commands": [
+      "rmedia"
+    ]
+  },
+  {
+    "id": "aria2_accelerator",
+    "name": "Aria2 Fast Downloader",
+    "category": "PRO MEDIA",
+    "desc": "Multi-connection fast downloads aur resume support.",
+    "pro": true,
+    "check_path": "$PREFIX/bin/aria2c",
+    "install_cmd": "pkg install -y aria2 && aria2c --version | head -n 2",
+    "run_cmd": "echo 'Use: aria2c -x 8 -s 8 <DIRECT_URL>'",
+    "guide": "1. Direct file link par 8 connections se tez download ke liye '-x 8 -s 8' lagayein.\n2. Ruka hua download dobara shuru karne ke liye '-c' use karein.",
+    "commands": [
+      "aria2c -x 8 -s 8 -d ~/Workspace <URL>",
+      "aria2c -c <URL>"
+    ]
+  },
+  {
+    "id": "ffmpeg_studio",
+    "name": "FFmpeg Media Converter",
+    "category": "PRO MEDIA",
+    "desc": "Video compress, trim, audio extract aur format convert karein.",
+    "pro": true,
+    "check_path": "$PREFIX/bin/ffmpeg",
+    "install_cmd": "pkg install -y ffmpeg && ffmpeg -version | head -n 1",
+    "run_cmd": "echo 'Use: ffmpeg -i in.mp4 -vn -ab 192k out.mp3'",
+    "guide": "1. MP4 se MP3 nikalne ke liye '-vn -ab 192k' use karein.\n2. Size kam karne ke liye '-crf 28' lagayein.",
+    "commands": [
+      "ffmpeg -i input.mp4 -vn -ab 192k audio.mp3",
+      "ffmpeg -i input.mp4 -vcodec libx264 -crf 28 small.mp4"
+    ]
+  },
+  {
+    "id": "gh_cli",
+    "name": "GitHub CLI (gh)",
+    "category": "PRO DEV",
+    "desc": "Terminal se directly repos, releases, issues aur workflows manage karein.",
+    "pro": true,
+    "check_path": "$PREFIX/bin/gh",
+    "install_cmd": "pkg install -y gh && gh --version | head -n 1",
+    "run_cmd": "gh auth status || echo 'Run: gh auth login'",
+    "guide": "1. Pehle 'gh auth login' se GitHub account link karein.\n2. Release/repo commands seedha terminal se chalayein.",
+    "commands": [
+      "gh auth login",
+      "gh repo list"
+    ]
+  },
+  {
+    "id": "tmux_persistence",
+    "name": "Tmux Session Keeper",
+    "category": "PRO DEV",
+    "desc": "Long tasks aur servers ko background session mein zinda rakhein.",
+    "pro": true,
+    "check_path": "$PREFIX/bin/tmux",
+    "install_cmd": "pkg install -y tmux && tmux -V",
+    "run_cmd": "tmux ls || echo 'Start: tmux new -s work'",
+    "guide": "1. Naya session: 'tmux new -s work'.\n2. Detach (background mein chhodne ke liye): Ctrl+b phir d.\n3. Wapas aane ke liye: 'tmux attach -t work'.",
+    "commands": [
+      "tmux new -s work",
+      "tmux attach -t work"
+    ]
+  },
+  {
+    "id": "sys_monitor",
+    "name": "Htop & System Monitor",
+    "category": "PRO SYSTEM",
+    "desc": "Live CPU, RAM, processes aur network usage check karein.",
+    "pro": true,
+    "check_path": "$PREFIX/bin/htop",
+    "install_cmd": "pkg install -y htop procps && echo '=== MONITOR READY ==='",
+    "run_cmd": "htop",
+    "guide": "1. Run Tool se live process viewer khulega.\n2. Bahar nikalne ke liye 'q' dabayein.",
+    "commands": [
+      "htop",
+      "free -h"
+    ]
+  },
+  {
+    "id": "net_scanner",
+    "name": "Nmap & DNS Net Kit",
+    "category": "PRO NETWORK",
+    "desc": "Apne network/hosts ke ports, DNS aur connectivity check karein.",
+    "pro": true,
+    "check_path": "$PREFIX/bin/nmap",
+    "install_cmd": "pkg install -y nmap dnsutils net-tools && echo '=== NET KIT READY ==='",
+    "run_cmd": "echo 'Use: nmap -sT 127.0.0.1'",
+    "guide": "1. Sirf apne ya authorized network/target par hi scan karein.\n2. DNS check ke liye 'dig example.com' chalayein.",
+    "commands": [
+      "nmap -sT 127.0.0.1",
+      "dig example.com"
+    ]
+  },
+  {
+    "id": "termux_api_bridge",
+    "name": "Termux API Bridge",
+    "category": "PRO SYSTEM",
+    "desc": "Clipboard, notifications, battery aur device actions CLI se chalayein.",
+    "pro": true,
+    "check_path": "$PREFIX/bin/termux-battery-status",
+    "install_cmd": "pkg install -y termux-api && echo '=== API PKG INSTALLED ==='",
+    "run_cmd": "termux-battery-status || echo 'Install Termux:API app too'",
+    "guide": "1. Saath mein Termux:API Android app bhi installed hona chahiye.\n2. Battery, toast aur clipboard commands test karein.",
+    "commands": [
+      "termux-battery-status",
+      "termux-toast \"Rehan Hub Ready\""
     ]
   }
 ]
