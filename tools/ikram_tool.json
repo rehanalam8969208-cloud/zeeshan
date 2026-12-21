@@ -1,0 +1,15 @@
+{
+  "id": "ikram_tool",
+  "name": "IkramTool v116",
+  "category": "PAK / LUA",
+  "desc": "PAK unpack, inject, repack, custom-pak aur Lua compile/decompile tool.",
+  "pro": false,
+  "check_path": "$PREFIX/bin/ikram",
+  "install_cmd": "curl -fL https://raw.githubusercontent.com/ikram571/ikram-tool/main/install.sh | bash",
+  "run_cmd": "ikram",
+  "guide": "Key: FREETOOL\n\n1. Install dabane par Python, Lua, Java aur 'ikram' command apne aap setup ho jayega.\n2. Storage permission ke liye 'termux-setup-storage' chalayein.\n3. Files lowercase folders (DROP/pak, DROP/lua, DROP/inject) mein daalein.\n4. Output hamesha RESULT folder mein milega.",
+  "commands": [
+    "ikram",
+    "termux-setup-storage"
+  ]
+}
