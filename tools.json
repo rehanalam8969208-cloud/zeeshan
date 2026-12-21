@@ -1,0 +1,34 @@
+[
+  {
+    "id": "sys-info",
+    "name": "System Info Pro",
+    "desc": "Shows device storage, RAM, Android version, and Termux environment summary.",
+    "category": "SYSTEM",
+    "cmd": "echo '=== REHAN HUB SYSTEM INFO ===' && uname -a && df -h $HOME && free -h",
+    "pro": false
+  },
+  {
+    "id": "yt-dlp-setup",
+    "name": "Media Downloader Setup",
+    "desc": "Installs Python, ffmpeg, and yt-dlp in one tap for audio and video downloads.",
+    "category": "MEDIA",
+    "cmd": "pkg update -y && pkg install -y python ffmpeg && pip install -U yt-dlp",
+    "pro": false
+  },
+  {
+    "id": "proxy-starter",
+    "name": "Local HTTP Proxy Lab",
+    "desc": "Creates and starts a local Python HTTP proxy server on 127.0.0.1:8080.",
+    "category": "NET",
+    "cmd": "python -m http.server 8080",
+    "pro": true
+  },
+  {
+    "id": "git-quick-push",
+    "name": "Git Quick Setup",
+    "desc": "Installs Git and configures safe directories for fast mobile coding.",
+    "category": "DEV",
+    "cmd": "pkg install -y git && git config --global --add safe.directory '*'",
+    "pro": true
+  }
+]
