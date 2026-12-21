@@ -1,34 +1,17 @@
 [
   {
-    "id": "sys-info",
-    "name": "System Info Pro",
-    "desc": "Shows device storage, RAM, Android version, and Termux environment summary.",
-    "category": "SYSTEM",
-    "cmd": "echo '=== REHAN HUB SYSTEM INFO ===' && uname -a && df -h $HOME && free -h",
-    "pro": false
-  },
-  {
-    "id": "yt-dlp-setup",
-    "name": "Media Downloader Setup",
-    "desc": "Installs Python, ffmpeg, and yt-dlp in one tap for audio and video downloads.",
+    "id": "yt_dlp",
+    "name": "YT-DLP Downloader",
     "category": "MEDIA",
-    "cmd": "pkg update -y && pkg install -y python ffmpeg && pip install -U yt-dlp",
-    "pro": false
-  },
-  {
-    "id": "proxy-starter",
-    "name": "Local HTTP Proxy Lab",
-    "desc": "Creates and starts a local Python HTTP proxy server on 127.0.0.1:8080.",
-    "category": "NET",
-    "cmd": "python -m http.server 8080",
-    "pro": true
-  },
-  {
-    "id": "git-quick-push",
-    "name": "Git Quick Setup",
-    "desc": "Installs Git and configures safe directories for fast mobile coding.",
-    "category": "DEV",
-    "cmd": "pkg install -y git && git config --global --add safe.directory '*'",
-    "pro": true
+    "desc": "YouTube aur Instagram ke videos ya MP3 direct download karein.",
+    "pro": false,
+    "short_cmd": "yt",
+    "install_cmd": "pkg install -y python ffmpeg && pip install yt-dlp",
+    "run_cmd": "yt-dlp --version && echo 'Use: yt <video_link>'",
+    "guide": "1. Pehle Install par click karein.\n2. Video download karne ke liye terminal mein 'yt' ke baad link paste karein.\n3. Sirf MP3 ke liye -x --audio-format mp3 lagayein.",
+    "commands": [
+      "yt https://youtube.com/watch?v=VIDEO_ID",
+      "yt -x --audio-format mp3 VIDEO_LINK"
+    ]
   }
 ]
