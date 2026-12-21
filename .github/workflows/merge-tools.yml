@@ -1,0 +1,62 @@
+name: Auto Merge Tools
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'tools/**'
+      - '.github/workflows/merge-tools.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Merge all tool files into tools.json
+        run: |
+          python3 - << 'EOF'
+          import glob
+          import json
+          import os
+
+          tools = []
+          os.makedirs("tools", exist_ok=True)
+          files = sorted(glob.glob("tools/*.json"))
+
+          for path in files:
+              try:
+                  with open(path, "r", encoding="utf-8") as f:
+                      data = json.load(f)
+                  if isinstance(data, list):
+                      tools.extend(data)
+                  elif isinstance(data, dict):
+                      tools.append(data)
+                  print(f"Added: {path}")
+              except Exception as e:
+                  print(f"Error in {path}: {e}")
+                  raise SystemExit(1)
+
+          with open("tools.json", "w", encoding="utf-8") as out:
+              json.dump(tools, out, indent=2, ensure_ascii=False)
+
+          print(f"Total tools merged: {len(tools)}")
+          EOF
+
+      - name: Commit updated tools.json
+        run: |
+          git config user.name "Rehan Hub Bot"
+          git config user.email "bot@rehanalam.local"
+          git add tools.json
+          if git diff --cached --quiet; then
+            echo "No changes to tools.json"
+          else
+            git commit -m "Auto-update tools.json [skip ci]"
+            git push
+          fi
