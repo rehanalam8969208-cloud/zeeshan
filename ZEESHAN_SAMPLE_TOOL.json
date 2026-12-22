@@ -1,0 +1,14 @@
+{
+  "id": "my_custom_tool",
+  "name": "My Custom GitHub Tool",
+  "category": "CUSTOM",
+  "desc": "Yahan tool ka short description likhein.",
+  "pro": false,
+  "repo": "https://github.com/USERNAME/REPO_NAME",
+  "short_cmd": "mytool",
+  "run_cmd": "cd $HOME/tools/my_custom_tool && python main.py",
+  "guide": "1. Install par click karein.\n2. Install hone ke baad Run Tool dabayein ya terminal mein 'mytool' likhein.",
+  "commands": [
+    "mytool"
+  ]
+}
